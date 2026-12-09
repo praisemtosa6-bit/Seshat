@@ -1,0 +1,50 @@
+{
+ "start": "2026-12-04T13:31:21.504Z",
+ "round": 0,
+ "idle": 0,
+ "errors": 1,
+ "status": "error",
+ "history": [
+  {
+   "at": "2026-12-04T13:31:37.922Z",
+   "mode": "manual",
+   "status": "error",
+   "fails": 0,
+   "round": 0,
+   "reused": false,
+   "stopHookActive": false
+  }
+ ],
+ "max": 3,
+ "marker": {
+  "page": "index.html",
+  "url": null,
+  "root": null,
+  "kind": "software",
+  "category": "Chichewa conversational model",
+  "primary": "See a conversation",
+  "rounds": 3,
+  "start": "2026-12-04T13:31:21.504Z",
+  "by": "gate.mjs --start"
+ },
+ "manual": true,
+ "fp": "2c78a07b687c73d9",
+ "page": "index.html",
+ "found": {
+  "fails": [],
+  "warns": [],
+  "crashed": [
+   "consistency.mjs gave no report (exit 1: Error: no free port in 5200-5299)",
+   "check.mjs could not run (exit 2: (node:70386) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 listening listeners added to [Server]. MaxListeners is 10. Use emitter.)"
+  ],
+  "seconds": {
+   "consistency": 3,
+   "layout": 2
+  }
+ },
+ "open": [],
+ "waived": [],
+ "warnCount": 0,
+ "note": "consistency.mjs gave no report (exit 1: Error: no free port in 5200-5299); check.mjs could not run (exit 2: (node:70386) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 listening listeners added to [Server]. MaxListeners is 10. Use emitter.)",
+ "at": "2026-12-04T13:31:37.925Z"
+}

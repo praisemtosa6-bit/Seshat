@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en" data-type="software" data-radius="soft" data-buttons="pill" data-motion="quiet">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#fffdf9" />
+  <meta name="page-type" content="software" />
+  <meta name="site-kind" content="software" />
+  <title>Chichewa conversational model — Seshat Labs</title>
+  <meta name="description" content="Meet Seshat Labs’ new conversational model for Chichewa." />
+  <meta property="og:title" content="A conversational model for Chichewa — Seshat Labs" />
+  <meta property="og:description" content="A new way to talk, ask questions and explore ideas in Chichewa." />
+  <meta property="og:type" content="website" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #101d2b;
+      --muted: #596673;
+      --paper: #fffdf9;
+      --line: #e5e5df;
+      --blue: #1768a6;
+      --blue-deep: #0d3450;
+      --blue-pale: #eaf3f7;
+      --gold: #e9b741;
+      --green: #27745b;
+      --serif: Georgia, 'Times New Roman', serif;
+      --sans: 'DM Sans', Arial, sans-serif;
+      --display: 'Manrope', var(--sans);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+    a { color: inherit; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    .skip { position: fixed; z-index: 20; top: 12px; left: 16px; padding: 12px 16px; transform: translateY(-150%); border-radius: 8px; background: var(--ink); color: white; }
+    .skip:focus { transform: translateY(0); }
+    .topbar { width: min(100% - 80px, 1480px); min-height: 92px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 32px; }
+    .brand { display: inline-flex; align-items: center; gap: 11px; text-decoration: none; font: 800 21px/1 var(--display); letter-spacing: -.8px; }
+    .brand-mark { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--blue-deep); color: var(--gold); font: 700 20px/1 var(--serif); }
+    .navlinks { display: flex; align-items: center; gap: clamp(22px, 3.4vw, 54px); margin-left: 54px; }
+    .navlinks a { position: relative; padding: 10px 0; color: #394957; font-size: 15px; font-weight: 600; text-decoration: none; }
+    .navlinks a::after { content: ''; position: absolute; right: 0; bottom: 3px; left: 0; height: 1px; background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform .24s ease; }
+    .navlinks a:hover::after, .navlinks a:focus-visible::after { transform: scaleX(1); }
+    .nav-note { font-size: 14px; font-weight: 600; color: #394957; text-decoration: none; }
+    .hero { padding: 124px 32px 98px; text-align: center; }
+    .hero-inner { max-width: 1220px; margin: 0 auto; }
+    .eyebrow { display: inline-flex; align-items: center; gap: 10px; color: var(--blue); font-size: 13px; font-weight: 700; letter-spacing: .075em; text-transform: uppercase; }
+    .eyebrow-mark { width: 8px; height: 8px; border-radius: 50%; background: var(--gold); }
+    h1 { max-width: 1120px; margin: 27px auto 20px; font: 700 clamp(54px, 7.2vw, 104px)/.99 var(--display); letter-spacing: -.075em; }
+    h1 span { color: var(--blue); }
+    .lede { max-width: 670px; margin: 0 auto; color: #4f5e6a; font-size: clamp(18px, 1.6vw, 22px); line-height: 1.55; }
+    .actions { margin-top: 34px; }
+    .button { display: inline-flex; min-height: 56px; align-items: center; justify-content: center; gap: 12px; padding: 0 25px; border-radius: 100px; background: var(--ink); color: white; font-size: 16px; font-weight: 700; text-decoration: none; transition: transform .18s ease, background .18s ease; }
+    .button:hover { transform: translateY(-2px); background: var(--blue-deep); }
+    .button:active { transform: translateY(1px) scale(.99); }
+    .button svg { width: 17px; height: 17px; transition: transform .18s ease; }
+    .button:hover svg { transform: translateX(3px); }
+    .hero-footnote { margin: 17px 0 0; color: #74808a; font-size: 13px; }
+    [data-enter] { animation: arrive .75s cubic-bezier(.2,.75,.2,1) both; }
+    @keyframes arrive { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+    .conversation-section { padding: 18px 40px 116px; }
+    .conversation-wrap { max-width: 1480px; margin: 0 auto; }
+    .conversation-window { position: relative; display: grid; grid-template-columns: minmax(240px, .72fr) 1.28fr; min-height: 590px; overflow: hidden; background: #e9f1f2; }
+    .window-aside { position: relative; display: flex; flex-direction: column; justify-content: space-between; padding: clamp(36px, 5vw, 78px); overflow: hidden; background: var(--blue-deep); color: white; }
+    .window-aside::before, .window-aside::after { content: ''; position: absolute; width: 360px; height: 360px; border: 1px solid #ffffff24; border-radius: 50%; pointer-events: none; }
+    .window-aside::before { right: -155px; bottom: -126px; }
+    .window-aside::after { right: -110px; bottom: -81px; }
+    .aside-kicker { position: relative; z-index: 1; margin: 0; color: #d1e4eb; font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+    .aside-copy { position: relative; z-index: 1; max-width: 410px; margin: auto 0; padding: 54px 0; font: 500 clamp(32px, 4vw, 56px)/1.08 var(--serif); letter-spacing: -.035em; }
+    .aside-copy em { color: #f2c861; font-style: normal; }
+    .aside-language { position: relative; z-index: 1; display: flex; align-items: center; gap: 11px; color: #d1e4eb; font-size: 14px; }
+    .language-dot { width: 9px; height: 9px; border-radius: 50%; background: #80c9a8; box-shadow: 0 0 0 5px #80c9a81c; }
+    .chat-side { display: flex; align-items: center; justify-content: center; padding: clamp(26px, 5vw, 76px); }
+    .chat-card { width: min(100%, 700px); min-height: 440px; display: flex; flex-direction: column; background: #fff; box-shadow: 0 18px 50px #132c3820; }
+    .chat-head { min-height: 72px; display: flex; align-items: center; justify-content: space-between; padding: 0 24px; border-bottom: 1px solid #e8ecea; }
+    .chat-title { display: flex; align-items: center; gap: 12px; font-size: 14px; font-weight: 700; }
+    .chat-icon { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; background: var(--blue-deep); color: var(--gold); font: 700 18px var(--serif); }
+    .chat-status { color: #668072; font-size: 12px; font-weight: 600; }
+    .chat-body { flex: 1; display: flex; flex-direction: column; gap: 20px; padding: 31px 26px 24px; }
+    .chat-date { align-self: center; margin: 0 0 4px; color: #87928d; font-size: 11px; letter-spacing: .05em; text-transform: uppercase; }
+    .bubble { max-width: 82%; padding: 15px 17px; font-size: 15px; line-height: 1.55; }
+    .bubble-user { align-self: flex-end; background: var(--blue-deep); color: white; }
+    .bubble-model { align-self: flex-start; background: #edf2ef; }
+    .bubble strong { display: block; margin-bottom: 4px; font-size: 16px; }
+    .bubble small { display: block; margin-top: 6px; color: #66746e; font-size: 12px; }
+    .chat-entry { display: flex; align-items: center; justify-content: space-between; min-height: 58px; margin: 0 19px 18px; padding: 0 13px 0 18px; border: 1px solid #dce3df; color: #8a958f; font-size: 13px; }
+    .send-mark { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: #dce8e3; color: var(--blue-deep); }
+    .send-mark svg { width: 16px; height: 16px; }
+    .statement { max-width: 1480px; margin: 0 auto; padding: 100px 40px 120px; display: grid; grid-template-columns: 1fr 1fr; gap: 10%; align-items: start; }
+    .statement h2 { max-width: 620px; margin: 0; font: 600 clamp(38px, 5vw, 68px)/1.04 var(--display); letter-spacing: -.06em; }
+    .statement-copy { max-width: 530px; padding-top: 8px; }
+    .statement-copy p { margin: 0; color: var(--muted); font-size: 18px; line-height: 1.65; }
+    .statement-copy a { display: inline-flex; align-items: center; gap: 10px; margin-top: 25px; color: var(--blue); font-weight: 700; text-decoration: none; }
+    .statement-copy a svg { width: 17px; transition: transform .18s ease; }
+    .statement-copy a:hover svg { transform: translateX(3px); }
+    footer { min-height: 110px; padding: 28px 40px; border-top: 1px solid var(--line); }
+    .footer-inner { max-width: 1480px; margin: auto; display: flex; justify-content: space-between; align-items: center; gap: 24px; color: #68757f; font-size: 13px; }
+    .footer-brand { color: var(--ink); font-weight: 700; }
+    :focus-visible { outline: 3px solid #1768a6; outline-offset: 4px; }
+    @media (max-width: 760px) {
+      .topbar { width: calc(100% - 36px); min-height: 74px; }
+      .navlinks { gap: 18px; margin: 0 0 0 auto; }
+      .navlinks a { font-size: 13px; }
+      .nav-note { display: none; }
+      .hero { padding: 88px 23px 77px; }
+      h1 { letter-spacing: -.065em; }
+      .conversation-section { padding: 0 18px 76px; }
+      .conversation-window { grid-template-columns: 1fr; }
+      .window-aside { min-height: 265px; padding: 28px; }
+      .aside-copy { max-width: 520px; margin: 35px 0 25px; padding: 0; font-size: 38px; }
+      .chat-side { padding: 24px 18px; }
+      .chat-card { min-height: 410px; }
+      .statement { grid-template-columns: 1fr; gap: 28px; padding: 72px 24px 82px; }
+      footer { padding: 24px; }
+    }
+    @media (max-width: 480px) {
+      .brand { gap: 8px; font-size: 18px; }
+      .brand-mark { width: 30px; height: 30px; }
+      .navlinks { gap: 12px; }
+      .navlinks a { font-size: 12px; }
+      .hero { padding: 76px 19px 68px; }
+      h1 { font-size: clamp(46px, 12vw, 60px); }
+      .lede { font-size: 17px; }
+      .button { width: 100%; }
+      .hero-footnote { max-width: 260px; margin-right: auto; margin-left: auto; line-height: 1.5; }
+      .conversation-section { padding-right: 12px; padding-left: 12px; }
+      .window-aside { min-height: 235px; padding: 24px; }
+      .aside-copy { font-size: 34px; }
+      .chat-side { padding: 15px 10px; }
+      .chat-head { padding: 0 15px; }
+      .chat-body { padding: 25px 15px 20px; }
+      .bubble { max-width: 92%; font-size: 14px; }
+      .chat-entry { margin-right: 12px; margin-left: 12px; }
+      .footer-inner { align-items: flex-start; flex-direction: column; gap: 9px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="topbar" id="top">
+    <a class="brand" href="#top" aria-label="Seshat Labs home"><span class="brand-mark" aria-hidden="true">S</span><span>Seshat Labs</span></a>
+    <nav class="navlinks" aria-label="Main navigation">
+      <a href="#conversation">The model</a>
+      <a href="#about">About</a>
+    </nav>
+    <a class="nav-note" href="#about">A language-first approach</a>
+  </header>
+  <main id="main">
+    <section class="hero" data-enter>
+      <div class="hero-inner">
+        <div class="eyebrow"><span class="eyebrow-mark" aria-hidden="true"></span> New from Seshat Labs</div>
+        <h1>A conversational model<br />for <span>Chichewa.</span></h1>
+        <p class="lede">A new way to ask questions, share ideas and have everyday conversations in Chichewa.</p>
+        <div class="actions"><a class="button" href="#conversation">See a conversation <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg></a></div>
+        <p class="hero-footnote">Built around the language people use every day.</p>
+      </div>
+    </section>
+    <section class="conversation-section" id="conversation" aria-label="Conversation preview">
+      <div class="conversation-wrap">
+        <div class="conversation-window">
+          <div class="window-aside">
+            <p class="aside-kicker">Chichewa, in conversation</p>
+            <p class="aside-copy">Start with a greeting. <em>Keep going.</em></p>
+            <div class="aside-language"><span class="language-dot" aria-hidden="true"></span> A conversation in Chichewa</div>
+          </div>
+          <div class="chat-side">
+            <div class="chat-card" aria-label="Chichewa conversation interface preview">
+              <div class="chat-head"><div class="chat-title"><span class="chat-icon" aria-hidden="true">S</span> Chichewa conversation</div><span class="chat-status">Chichewa</span></div>
+              <div class="chat-body">
+                <p class="chat-date">A conversation in Chichewa</p>
+                <div class="bubble bubble-user">Moni. Muli bwanji?</div>
+                <div class="bubble bubble-model"><strong>Ndili bwino, zikomo. Nanga inu?</strong><small>I’m well, thank you. And you?</small></div>
+              </div>
+              <div class="chat-entry"><span>Continue the conversation</span><span class="send-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="m5 12 14-7-4.5 14-3-5-6.5-2Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="m11.5 14 4-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="statement" id="about">
+      <h2>Built for Chichewa conversation</h2>
+      <div class="statement-copy">
+        <p>Language shapes how we learn, work and connect. Seshat Labs is developing conversational AI with Chichewa at the centre, so more people can take part on their own terms.</p>
+        <a href="#top">Back to the introduction <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg></a>
+      </div>
+    </section>
+  </main>
+  <footer><div class="footer-inner"><span class="footer-brand">Seshat Labs</span><span>Conversational AI for Chichewa</span><span>© 2026 Seshat Labs</span></div></footer>
+</body>
+</html>

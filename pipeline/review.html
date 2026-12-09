@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seshat Review</title>
+<style>
+  :root {
+    --bg: #f6f7fb; --card: #ffffff; --ink: #141a2a; --muted: #6a7488; --line: #e2e6ef;
+    --accent: #4f63e8; --accent-ink: #ffffff; --ok: #1f9d63; --warn: #c07a12; --bad: #c2413a;
+    --soft: #eef0fd; --field: #ffffff;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #10131b; --card: #171b26; --ink: #e8ebf3; --muted: #959db0; --line: #272d3c;
+      --accent: #7b8cff; --accent-ink: #0c0f17; --ok: #4cc58e; --warn: #e0a33e; --bad: #ee6a62;
+      --soft: #1e2436; --field: #10131b;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+  main { max-width: 880px; margin: 0 auto; padding: 20px 16px 48px; }
+  header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 16px; margin-bottom: 14px; }
+  h1 { font-size: 19px; margin: 0; letter-spacing: -.01em; }
+  .stats { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+  .bar { height: 8px; background: var(--line); border-radius: 99px; overflow: hidden; margin: 6px 0 18px; }
+  .bar > div { height: 100%; width: 0; background: var(--ok); transition: width .3s; }
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  select, button { font: inherit; color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 7px 11px; }
+  select { max-width: 100%; }
+  button { cursor: pointer; }
+  button:hover { border-color: var(--accent); }
+  button:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px; }
+  .meta { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; color: var(--muted); font-size: 13px; margin-bottom: 12px; }
+  .meta b { color: var(--ink); font-weight: 600; }
+  .pill { font-size: 12px; padding: 2px 8px; border-radius: 99px; background: var(--soft); color: var(--accent); }
+  .pill.done { color: var(--ok); } .pill.skipped { color: var(--muted); } .pill.flag { color: var(--warn); }
+  .player { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 14px; }
+  .play { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; min-width: 96px; }
+  .nudge { display: inline-flex; gap: 4px; align-items: center; font-size: 13px; color: var(--muted); }
+  .nudge button { padding: 5px 8px; font-size: 13px; }
+  .draft { font-size: 13px; color: var(--muted); margin: 0 0 6px; }
+  .draft span { color: var(--ink); opacity: .75; }
+  textarea { width: 100%; min-height: 96px; resize: vertical; font-family: inherit; font-size: 17px; line-height: 1.5; color: var(--ink); background: var(--field); border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 16px; }
+  .tags button { font-size: 13px; padding: 4px 9px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; }
+  .actions .right { display: flex; gap: 8px; flex-wrap: wrap; }
+  .save { background: var(--ok); color: #fff; border-color: var(--ok); font-weight: 600; }
+  .keys { color: var(--muted); font-size: 12.5px; margin-top: 14px; line-height: 1.8; }
+  kbd { font: 12px ui-monospace, Menlo, monospace; background: var(--soft); border: 1px solid var(--line); border-radius: 5px; padding: 1px 5px; }
+  .notice { background: var(--soft); border-radius: 10px; padding: 10px 12px; font-size: 13px; margin-bottom: 14px; }
+  .empty { text-align: center; color: var(--muted); padding: 40px 0; }
+  .toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 8px 14px; border-radius: 8px; font-size: 13px; opacity: 0; transition: opacity .2s; pointer-events: none; }
+  .toast.show { opacity: 1; }
+  details { margin-top: 18px; font-size: 13px; color: var(--muted); }
+  details li { margin: 2px 0; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Seshat Review</h1>
+    <div class="stats" id="stats">Loading…</div>
+  </header>
+  <div class="bar" title="Corrected speech towards the goal"><div id="bar"></div></div>
+  <div id="missing"></div>
+
+  <div class="filters">
+    <select id="episode" aria-label="Episode"></select>
+    <select id="show" aria-label="Which clips">
+      <option value="todo">To do (has a draft)</option>
+      <option value="flag">Flagged (blank / wrong script), type from scratch</option>
+      <option value="done">Done</option>
+      <option value="skipped">Skipped</option>
+      <option value="all">All</option>
+    </select>
+  </div>
+
+  <div id="view"></div>
+
+  <details>
+    <summary>Transcription rules (full guide: TRANSCRIPTION_GUIDE.md)</summary>
+    <ul>
+      <li>Write what was said, how it was said: <b>nde</b> if they said nde, <b>motele</b> if they said motele.</li>
+      <li>Numbers in words, as spoken: <b>form four</b>, <b>one fifty billion</b>.</li>
+      <li>Keep repeats, restarts and fillers: <b>mafuta mafuta</b>, <b>eh</b>, <b>mmh</b>.</li>
+      <li>Someone else's <b>mmh</b> / <b>eya</b> said <i>under</i> the speaker: leave it out. Only write it if it's said alone in a gap.</li>
+      <li>English words in normal English spelling; prefixes apart: <b>ma accounts</b>.</li>
+      <li>Only these tags: [kuseka] [music] [inaudible] [crosstalk] [noise].</li>
+      <li>End a clear question with <b>?</b> (muli bwanji?). No other punctuation.</li>
+      <li>More than half unclear, or clip cuts mid-word badly → <b>Skip</b>.</li>
+    </ul>
+  </details>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+const GOAL_HOURS = 5;
+const PAD = 0.15;                 // play a little either side so cut-off words are audible
+let items = [], tags = [], list = [], pos = 0, audio = null, rate = 1, prefetched = {};
+
+const $ = id => document.getElementById(id);
+const fmt = t => { const m = Math.floor(t / 60), s = (t % 60).toFixed(1).padStart(4, "0"); return `${m}:${s}`; };
+const hm = sec => { if (sec < 60) return `${Math.round(sec)}s`; const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60); return h ? `${h}h ${m}m` : `${m}m`; };
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 1400); }
+
+function stats() {
+  let done = 0, sec = 0, skipped = 0;
+  for (const it of items) { if (it.status === "done") { done++; sec += it.e - it.s; } else if (it.status === "skipped") skipped++; }
+  const left = items.length - done - skipped;
+  $("stats").textContent = `${hm(sec)} corrected of ${GOAL_HOURS}h goal · ${done} done · ${skipped} skipped · ${left} to do`;
+  $("bar").style.width = Math.min(100, sec / (GOAL_HOURS * 36)) + "%";
+}
+
+function matches(it) {
+  const ep = $("episode").value, show = $("show").value;
+  if (ep && it.episode !== ep) return false;
+  if (show === "all") return true;
+  if (show === "flag") return !!it.flag && it.status === "todo";
+  if (show === "todo") return it.status === "todo" && !it.flag;   // clips the model left blank wait in "Flagged"
+  return it.status === show;
+}
+
+function rebuild(keepId) {
+  list = items.filter(matches);
+  pos = Math.max(0, keepId ? list.findIndex(it => it.id === keepId) : 0);
+  if (pos < 0) pos = 0;
+  render();
+}
+
+function audioUrl(it) { return `/audio?id=${encodeURIComponent(it.id)}&start=${Math.max(0, it.s - PAD).toFixed(3)}&end=${(it.e + PAD).toFixed(3)}`; }
+
+function prefetch(it) {
+  if (!it) return;
+  const url = audioUrl(it);
+  if (prefetched[url]) return;
+  prefetched[url] = fetch(url).then(r => r.blob()).catch(() => null);
+}
+
+async function play() {
+  const it = list[pos]; if (!it) return;
+  if (audio) { audio.pause(); }
+  const url = audioUrl(it);
+  let src = url;
+  if (prefetched[url]) { const b = await prefetched[url]; if (b) src = URL.createObjectURL(b); }
+  audio = new Audio(src);
+  audio.playbackRate = rate;
+  audio.play().catch(() => {});   // first play may need a click (browser rule)
+}
+
+function render() {
+  const it = list[pos];
+  stats();
+  if (!it) {
+    $("view").innerHTML = `<div class="card empty">Nothing here. ${$("show").value === "todo" ? "All clips in this view are done 🎉" : "Try another filter."}</div>`;
+    return;
+  }
+  const len = it.e - it.s;
+  $("view").innerHTML = `
+    <div class="card">
+      <div class="meta">
+        <b>${esc(it.episode.replace(/_\d+kbps$|_MP3$/i, ""))}</b>
+        <span>${fmt(it.s)} – ${fmt(it.e)} (${len.toFixed(1)} s)</span>
+        <span>clip ${pos + 1} of ${list.length}</span>
+        <span class="pill ${it.status}">${it.status === "todo" ? "to do" : it.status}</span>
+        ${it.flag ? `<span class="pill flag">${it.flag === "wrong_script" ? "model wrote the wrong script" : "model wrote nothing"}</span>` : ""}
+      </div>
+      <div class="player">
+        <button class="play" id="play">▶ Play</button>
+        <button id="rate" title="Playback speed">${rate === 1 ? "1×" : "0.75×"}</button>
+        <span class="nudge">start
+          <button data-n="s:-0.25" title="Start earlier">−</button><button data-n="s:0.25" title="Start later">+</button></span>
+        <span class="nudge">end
+          <button data-n="e:-0.25" title="End earlier">−</button><button data-n="e:0.25" title="End later">+</button></span>
+      </div>
+      <p class="draft">Model draft: <span>${esc(it.draft) || "<i>(empty)</i>"}</span></p>
+      <textarea id="text" spellcheck="false" aria-label="Corrected transcript">${esc(it.text ?? (it.flag === "wrong_script" ? "" : it.draft))}</textarea>
+      <div class="tags">${tags.map(t => `<button data-tag="${t}">${t}</button>`).join("")}</div>
+      <div class="actions">
+        <button id="back">← Back</button>
+        <div class="right">
+          <button id="skip">Skip clip</button>
+          <button class="save" id="save">Save &amp; next ↵</button>
+        </div>
+      </div>
+      <div class="keys">
+        <kbd>Enter</kbd> save &amp; next · <kbd>Esc</kbd> replay · <kbd>Ctrl</kbd>+<kbd>J</kbd> skip · <kbd>Ctrl</kbd>+<kbd>B</kbd> back · <kbd>Ctrl</kbd>+<kbd>,</kbd> speed
+      </div>
+    </div>`;
+  const ta = $("text");
+  ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length);
+  $("play").onclick = play;
+  $("rate").onclick = toggleRate;
+  $("back").onclick = back;
+  $("skip").onclick = () => save("skipped");
+  $("save").onclick = () => save("done");
+  document.querySelectorAll("[data-tag]").forEach(b => b.onclick = () => insertTag(b.dataset.tag));
+  document.querySelectorAll("[data-n]").forEach(b => b.onclick = () => nudge(b.dataset.n));
+  play();
+  prefetch(list[pos + 1]);
+}
+
+function insertTag(tag) {
+  const ta = $("text"), a = ta.selectionStart, b = ta.selectionEnd, v = ta.value;
+  const before = v.slice(0, a), after = v.slice(b);
+  const ins = (before && !before.endsWith(" ") ? " " : "") + tag + (after && !after.startsWith(" ") ? " " : "");
+  ta.value = before + ins + after;
+  ta.focus(); ta.setSelectionRange(a + ins.length, a + ins.length);
+}
+
+function nudge(spec) {
+  const it = list[pos]; const [k, d] = spec.split(":"); const delta = parseFloat(d);
+  if (k === "s") it.s = Math.max(0, Math.min(it.e - 0.3, +(it.s + delta).toFixed(3)));
+  else it.e = Math.max(it.s + 0.3, +(it.e + delta).toFixed(3));
+  const text = $("text").value;
+  render(); $("text").value = text;
+}
+
+function toggleRate() { rate = rate === 1 ? 0.75 : 1; if (audio) audio.playbackRate = rate; $("rate").textContent = rate === 1 ? "1×" : "0.75×"; }
+
+async function save(status) {
+  const it = list[pos]; if (!it) return;
+  const text = $("text").value.trim();
+  if (status === "done" && !text) { toast("Empty text: type something or Skip"); return; }
+  try {
+    const r = await fetch("/api/save", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id: it.id, status, text, start: it.s, end: it.e }) });
+    if (!r.ok) throw new Error((await r.json()).error || r.status);
+  } catch (e) { toast("Not saved: " + e.message); return; }
+  it.status = status; it.text = text;
+  toast(status === "done" ? "Saved" : "Skipped");
+  // move on to the first clip after this one that's still in the current view
+  const gi = items.indexOf(it);
+  list = items.filter(matches);
+  pos = list.findIndex(x => items.indexOf(x) > gi);
+  if (pos < 0) pos = list.length;
+  render();
+}
+
+function back() { if (pos > 0) { pos--; render(); } }
+
+document.addEventListener("keydown", e => {
+  if (e.key === "Enter" && !e.shiftKey && !e.metaKey && !e.ctrlKey && e.target.id === "text") { e.preventDefault(); save("done"); }
+  else if (e.key === "Escape") { e.preventDefault(); play(); }
+  else if (e.ctrlKey && e.key.toLowerCase() === "j") { e.preventDefault(); save("skipped"); }
+  else if (e.ctrlKey && e.key.toLowerCase() === "b") { e.preventDefault(); back(); }
+  else if (e.ctrlKey && e.key === ",") { e.preventDefault(); toggleRate(); }
+});
+
+(async () => {
+  const r = await fetch("/api/items"); const data = await r.json();
+  items = data.items; tags = data.tags;
+  if (data.missing.length) $("missing").innerHTML = `<div class="notice">Hidden, because these episodes aren't in Seshat/Podcasts: ${data.missing.map(esc).join(", ")}</div>`;
+  const eps = [...new Set(items.map(it => it.episode))];
+  $("episode").innerHTML = `<option value="">All episodes (${eps.length})</option>` + eps.map(e => `<option value="${esc(e)}">${esc(e)}</option>`).join("");
+  $("episode").onchange = $("show").onchange = () => rebuild();
+  rebuild();
+})();
+</script>
+</body>
+</html>

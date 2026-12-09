@@ -1,0 +1,9 @@
+.DS_Store
+pipeline/.venv/
+__pycache__/
+*.pyc
+
+# Larger than GitHub's 100 MB file limit
+colab/seshat_episodes.zip
+Podcasts/Dirty Flo The King Of Malawian Trap  Episode 220_MP3.mp3
+Podcasts/Love, Fashion and Events Comment  Lounge EP62_128kbps.mp3

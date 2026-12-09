@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "review",
+      "runtimeExecutable": "/Users/sales_r_us4/Desktop/Work/Seshat/pipeline/.venv/bin/python",
+      "runtimeArgs": ["/Users/sales_r_us4/Desktop/Work/Seshat/pipeline/review_server.py"],
+      "port": 8765
+    }
+  ]
+}

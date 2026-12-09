@@ -1,0 +1,11 @@
+{
+ "page": "index.html",
+ "url": null,
+ "root": null,
+ "kind": "software",
+ "category": "Chichewa conversational model",
+ "primary": "See a conversation",
+ "rounds": 3,
+ "start": "2026-12-04T13:31:21.504Z",
+ "by": "gate.mjs --start"
+}
